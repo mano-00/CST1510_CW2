@@ -5,26 +5,15 @@ pages/3_Manage.py - Week 11: add, edit and delete rows.
 import pandas as pd
 import streamlit as st
 
+from app_model.validation import RepositoryValidator
 from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
 
-def validate_value(column, value):
-    """Check a repository value before saving it."""
-    if column == "name" and not str(value).strip():
-        raise ValueError("Repository name cannot be empty.")
-
-    if column in ("stars", "forks", "open_issues", "size_kb"):
-        number = float(value)
-        if number < 0 or not number.is_integer():
-            raise ValueError(f"{column} must be a whole number of 0 or more.")
-
-    if column == "archived" and value not in (0, 1):
-        raise ValueError("archived must be 0 or 1.")
-
 
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
+validator = RepositoryValidator()
 
 st.title("Manage the data")
 conn = connect_database()
@@ -49,8 +38,7 @@ with add_tab:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
             try:
-                for field, value in values.items():
-                    validate_value(field, value)
+                validator.validate_record(values)
                 add_record(conn, values)
                 st.success("Row added.")
             except ValueError as error:
@@ -65,7 +53,7 @@ with edit_tab:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
         try:
-            validate_value(column, new_value)
+            validator.validate_value(column, new_value)
             if update_record(conn, int(row_id), column, new_value):
                 st.success("Updated.")
             else:
