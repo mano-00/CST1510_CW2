@@ -1,3 +1,4 @@
+import pytest
 import pandas as pd
 
 from app_model.db import connect_database
@@ -38,3 +39,25 @@ def test_record_crud(tmp_path):
     assert search_records(conn, "name", "gamma").empty
 
     conn.close()
+
+def test_invalid_changes_leave_database_unchanged(tmp_path):
+    """Invalid additions and updates cannot bypass screen validation."""
+    conn = connect_database(tmp_path / "validation.db")
+    try:
+        pd.DataFrame({
+            "name": ["alpha"],
+            "stars": [10],
+        }).to_sql("records", conn, index=False)
+
+        with pytest.raises(ValueError):
+            add_record(conn, {"name": "   ", "stars": 5})
+
+        with pytest.raises(ValueError):
+            update_record(conn, 1, "stars", -1)
+
+        assert count_records(conn) == 1
+        result = search_records(conn, "name", "alpha")
+        assert result.iloc[0]["stars"] == 10
+    finally:
+        conn.close()
+        

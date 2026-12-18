@@ -6,6 +6,7 @@ Each row can be found by its row_id (SQLite's built-in rowid).
 """
 
 import pandas as pd
+from app_model.validation import RepositoryValidator
 
 TABLE = "records"
 
@@ -51,6 +52,7 @@ def search_records(conn, column, text):
 
 def add_record(conn, values):
     """INSERT one row. 'values' is a dictionary {column: value}."""
+    RepositoryValidator().validate_record(values)
     for column in values:
         _check_column(conn, column)
     names = ", ".join(values)
@@ -63,6 +65,7 @@ def add_record(conn, values):
 def update_record(conn, row_id, column, value):
     """UPDATE one value in one row. Returns how many rows changed (0 if the row_id does not exist)."""
     _check_column(conn, column)
+    RepositoryValidator().validate_value(column, value)
     cur = conn.cursor()
     cur.execute(f"UPDATE {TABLE} SET {column} = ? WHERE rowid = ?", (value, row_id))
     conn.commit()
