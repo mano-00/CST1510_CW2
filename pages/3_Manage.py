@@ -9,6 +9,20 @@ from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
 
+def validate_value(column, value):
+    """Check a repository value before saving it."""
+    if column == "name" and not str(value).strip():
+        raise ValueError("Repository name cannot be empty.")
+
+    if column in ("stars", "forks", "open_issues", "size_kb"):
+        number = float(value)
+        if number < 0 or not number.is_integer():
+            raise ValueError(f"{column} must be a whole number of 0 or more.")
+
+    if column == "archived" and value not in (0, 1):
+        raise ValueError("archived must be 0 or 1.")
+
+
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
 
@@ -34,8 +48,13 @@ with add_tab:
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn, values)
-            st.success("Row added.")
+            try:
+                for field, value in values.items():
+                    validate_value(field, value)
+                add_record(conn, values)
+                st.success("Row added.")
+            except ValueError as error:
+                st.error(str(error))
 
 with edit_tab:
     row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
@@ -45,10 +64,14 @@ with edit_tab:
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
-            st.success("Updated.")
-        else:
-            st.error("No row has that id.")
+        try:
+            validate_value(column, new_value)
+            if update_record(conn, int(row_id), column, new_value):
+                st.success("Updated.")
+            else:
+                st.error("No row has that id.")
+        except ValueError as error:
+            st.error(str(error))
 
 with delete_tab:
     delete_id = st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id")
