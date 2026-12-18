@@ -110,3 +110,20 @@ def test_login_sql_injection_rejected(conn):
     assert not success
     assert len(get_all_users(conn)) == 1
     assert login_user(conn, "tester", "ExamplePass123!")[0]
+
+def test_oversized_registration_password_rejected(conn):
+    """Oversized UTF-8 passwords are rejected without creating a user."""
+    success, _ = register_user(conn, "oversized", "é" * 37)
+
+    assert not success
+    assert get_user(conn, "oversized") is None
+
+
+def test_oversized_login_password_rejected(conn):
+    """An oversized login password produces a normal failure."""
+    register_user(conn, "tester", "ExamplePass123!")
+
+    success, message = login_user(conn, "tester", "x" * 73)
+
+    assert not success
+    assert message == "Wrong username or password."

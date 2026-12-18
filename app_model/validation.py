@@ -8,7 +8,9 @@ class RepositoryValidator:
 
     def validate_value(self, column, value):
         """Raise ValueError when a field contains an invalid value."""
-        if column == "name" and not str(value).strip():
+        if column == "name" and (
+            value is None or not str(value).strip()
+        ):
             raise ValueError("Repository name cannot be empty.")
 
         if column in self.count_fields:
@@ -22,6 +24,9 @@ class RepositoryValidator:
             raise ValueError("archived must be 0 or 1.")
 
     def validate_record(self, values):
-        """Check every supplied field in a repository record."""
+        """Require a name and check every supplied field."""
+        if "name" not in values:
+            raise ValueError("Repository name is required.")
+
         for column, value in values.items():
             self.validate_value(column, value)

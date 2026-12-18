@@ -35,3 +35,17 @@ def test_invalid_repository_value(column, value):
 
     with pytest.raises(ValueError):
         validator.validate_value(column, value)
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"stars": 2},
+        {"name": None, "stars": 2},
+    ],
+)
+def test_missing_or_none_name_rejected(values):
+    """A record must include a non-null repository name."""
+    validator = RepositoryValidator()
+
+    with pytest.raises(ValueError):
+        validator.validate_record(values)

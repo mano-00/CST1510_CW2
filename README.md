@@ -98,7 +98,7 @@ Run:
 .\.venv\Scripts\python.exe -m pytest tests -v
 ```
 
-The latest local run passed **24 test cases**, covering:
+The latest local run passed **28 test cases**, covering:
 
 - Mocked API success, timeout and HTTP errors.
 - Record creation, search, update and deletion.

@@ -21,9 +21,17 @@ def generate_hash(password):
 
 
 def is_valid_hash(password, hashed):
-    """True if the password matches the stored hash."""
-    return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+    """Verify a password safely against a stored bcrypt hash."""
+    if len(password.encode("utf-8")) > 72:
+        return False
 
+    try:
+        return bcrypt.checkpw(
+            password.encode("utf-8"),
+            hashed.encode("utf-8"),
+        )
+    except ValueError:
+        return False
 
 # ---- SQL: create, read, update, delete -------------------------------------
 
@@ -74,6 +82,8 @@ def register_user(conn, username, password):
         return False, "Username cannot be empty."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
+    if len(password.encode("utf-8")) > 72:
+        return False, "Password must not exceed 72 UTF-8 bytes."
     try:
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:          # the UNIQUE rule on username
