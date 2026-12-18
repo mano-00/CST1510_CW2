@@ -98,7 +98,7 @@ Run:
 .\.venv\Scripts\python.exe -m pytest tests -v
 ```
 
-The latest local run passed **23 test cases**, covering:
+The latest local run passed **24 test cases**, covering:
 
 - Mocked API success, timeout and HTTP errors.
 - Record creation, search, update and deletion.
@@ -118,7 +118,7 @@ Passwords are stored as bcrypt hashes. SQL values use placeholders, and record c
 
 Local databases, user files, virtual environments and secrets are excluded through `.gitignore`. No API key is required for the current application.
 
-This is a coursework demonstration. All registered users can manage the shared repository dataset; separate editing permissions are not implemented. Validation currently runs through the Manage page rather than inside every database operation.
+This is a coursework demonstration. All registered users can manage the shared repository dataset; separate editing permissions are not implemented. Repository additions and updates are validated in both the Manage page and the database functions.
 
 The deployed SQLite database is not intended as permanent storage. Accounts and edits may be lost if its local storage is reset. A production version would need durable storage, stronger access controls and further security testing.
 
