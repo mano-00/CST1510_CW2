@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+practice/
+.env
+*.db
+DATA/users.txt
+.streamlit/secrets.toml
